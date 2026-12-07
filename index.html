@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1557a5"><title>À TABLE !</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#14243a}
+header{background:#1557a5;color:white;text-align:center;padding:18px 12px}
+h1{font-size:clamp(2rem,7vw,3.2rem);margin:0}header p{margin:6px 0 0;font-size:1.1rem}
+main{max-width:980px;margin:auto;padding:16px}
+.panel{background:white;border-radius:20px;padding:16px;box-shadow:0 3px 14px #0001;margin-bottom:16px}
+.days,.mealbuttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{border:0;border-radius:14px;padding:14px 8px;font-size:1.1rem;font-weight:bold;background:#e4edfa;color:#12345b;cursor:pointer}
+button.active{background:#ffcf42;color:#172d4a;outline:3px solid #f0ad00}
+.mealbuttons{grid-template-columns:1fr 1fr;margin-top:12px}
+.mealbuttons button{background:#1667bd;color:#fff;font-size:1.3rem}
+.mealbuttons button.active{background:#f5c637;color:#172d4a}
+h2{text-align:center;margin:10px 0 16px;font-size:1.8rem}
+.foods{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.food{border:1px solid #dbe4f1;border-radius:16px;overflow:hidden;background:#fff}
+.food img{width:100%;height:170px;object-fit:cover;background:#e8edf4;display:block}
+.food .name{padding:12px;text-align:center;font-size:1.2rem;font-weight:bold;min-height:62px;display:flex;align-items:center;justify-content:center}
+.actions{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.actions button{flex:1;background:#087fbd;color:white;font-size:1.2rem}
+.note{font-size:.9rem;color:#596b80;text-align:center;line-height:1.4}
+@media(max-width:520px){.days{grid-template-columns:repeat(4,1fr)}.days button{font-size:.95rem;padding:12px 3px}.food img{height:145px}}
+</style></head><body>
+<header><h1>🍽️ À TABLE !</h1><p>Les repas de la semaine</p></header>
+<main><section class="panel"><div class="days" id="days"></div><div class="mealbuttons">
+<button id="midi" class="active" onclick="chooseMeal('Midi')">☀️ MIDI</button>
+<button id="soir" onclick="chooseMeal('Soir')">🌙 SOIR</button></div></section>
+<section class="panel"><h2 id="heading">Lundi – Midi</h2><div class="foods" id="foods"></div>
+<div class="actions"><button onclick="speakMenu()">🔊 ÉCOUTER LE MENU</button></div>
+<p class="note">Version d’essai – menus Elior du 2 au 8 février 2026.<br>Les photos sont des suggestions trouvées en ligne : elles peuvent ne pas représenter exactement la recette.</p>
+</section></main>
+<script>
+const menus = {"Lundi": {"Midi": ["Salade de lentilles vinaigrette", "Steak haché", "Haricots beurre persillés", "Liégeois vanille"], "Soir": ["Potage", "Crêpes jambon fromage", "Coquillettes", "Yaourt aromatisé"]}, "Mardi": {"Midi": ["Rillette cornichon", "Couscous poulet merguez", "Fruits de saison"], "Soir": ["Potage", "Panini kebab", "Salade verte", "Crème caramel"]}, "Mercredi": {"Midi": ["Carotte râpée", "Escalope de poulet sauce champignons", "Riz", "Crêpes"], "Soir": ["Potage", "Chipolatas", "Poêlée de courgettes", "Cocktail de fruits"]}, "Jeudi": {"Midi": ["Céleri rémoulade", "Hachis parmentier", "Salade verte", "Compote pomme ananas"], "Soir": ["Potage", "Pâtes carbonara", "Entremets pistache"]}, "Vendredi": {"Midi": ["Endives au catalan", "Filet de lieu frais", "Épinards à la béchamel", "Fromage blanc au marron"], "Soir": ["Potage", "Boulettes de bœuf sauce tomate", "Semoule", "Fruits de saison"]}, "Samedi": {"Midi": ["Surimi mayonnaise", "Escalope de veau hachée", "Torsade", "Beignet framboise"], "Soir": ["Potage", "Cordon bleu", "Purée d’haricots verts", "Yaourt sucré"]}, "Dimanche": {"Midi": ["Pâté en croûte", "Cuisse de poulet", "Pdt au four", "St Paulin", "Mousse café"], "Soir": ["Velouté de cresson", "Raviolis", "Salade verte", "Crème vanille"]}};
+const days=Object.keys(menus);let day=days[0],meal='Midi';
+const queries = {
+'Salade de lentilles vinaigrette':'lentil salad food',
+'Steak haché':'hamburger steak food',
+'Haricots beurre persillés':'green beans parsley food',
+'Liégeois vanille':'vanilla dessert glass food',
+'Potage':'vegetable soup bowl food',
+'Crêpes jambon fromage':'ham cheese crepe food',
+'Coquillettes':'small pasta cooked food',
+'Yaourt aromatisé':'fruit yogurt bowl food',
+'Rillette cornichon':'rillettes pickles french food',
+'Couscous poulet merguez':'chicken merguez couscous food',
+'Fruits de saison':'fresh seasonal fruit bowl',
+'Panini kebab':'kebab panini sandwich food',
+'Salade verte':'green lettuce salad food',
+'Crème caramel':'creme caramel dessert food',
+'Carotte râpée':'grated carrot salad food',
+'Escalope de poulet sauce champignons':'chicken mushroom cream sauce food',
+'Riz':'cooked rice bowl food',
+'Crêpes':'french crepes food',
+'Chipolatas':'chipolata sausages food',
+'Poêlée de courgettes':'sauteed zucchini food',
+'Cocktail de fruits':'fruit cocktail dessert food',
+'Céleri rémoulade':'celeri remoulade salad food',
+'Hachis parmentier':'hachis parmentier shepherd pie food',
+'Compote pomme ananas':'apple pineapple compote dessert',
+'Pâtes carbonara':'pasta carbonara food',
+'Entremets pistache':'pistachio pudding dessert',
+'Endives au catalan':'endive salad food',
+'Filet de lieu frais':'white fish fillet cooked food',
+'Épinards à la béchamel':'spinach bechamel food',
+'Fromage blanc au marron':'chestnut fromage blanc dessert',
+'Boulettes de bœuf sauce tomate':'meatballs tomato sauce food',
+'Semoule':'couscous semolina bowl food',
+'Surimi mayonnaise':'surimi seafood salad food',
+'Escalope de veau hachée':'breaded veal cutlet food',
+'Torsade':'twisted pasta cooked food',
+'Beignet framboise':'raspberry doughnut dessert',
+'Cordon bleu':'cordon bleu chicken food',
+'Purée d’haricots verts':'green bean puree food',
+'Yaourt sucré':'sweet yogurt dessert',
+'Pâté en croûte':'pate en croute french food',
+'Cuisse de poulet':'roast chicken leg food',
+'Pdt au four':'roasted potatoes food',
+'St Paulin':'saint paulin cheese food',
+'Mousse café':'coffee mousse dessert',
+'Velouté de cresson':'watercress soup food',
+'Raviolis':'ravioli pasta food',
+'Crème vanille':'vanilla custard dessert'
+};
+function renderDays(){document.getElementById('days').innerHTML=days.map(d=>`<button class="${d===day?'active':''}" onclick="chooseDay('${d}')">${d}</button>`).join('')}
+function chooseDay(d){day=d;render();}function chooseMeal(m){meal=m;render();}
+function render(){renderDays();document.getElementById('midi').classList.toggle('active',meal==='Midi');document.getElementById('soir').classList.toggle('active',meal==='Soir');document.getElementById('heading').textContent=day+' – '+meal;
+let list=menus[day][meal];document.getElementById('foods').innerHTML=list.map((n,i)=>{let q=encodeURIComponent(queries[n]||n+' food photo');let src=`https://loremflickr.com/640/480/${q}?lock=${encodeURIComponent(day+meal+i)}`;return `<article class="food"><img loading="lazy" src="${src}" alt="Photo suggérée : ${n}" onerror="this.style.display='none'"><div class="name">${n}</div></article>`}).join('')}
+function speakMenu(){let text='Voici le repas du '+day+', '+meal+'. '+menus[day][meal].join('. ');if(!('speechSynthesis'in window)){alert('La lecture vocale n’est pas disponible sur cet appareil.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.rate=.78;speechSynthesis.speak(u)}
+render();
+</script></body></html>

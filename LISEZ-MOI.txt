@@ -1,0 +1,6 @@
+À TABLE ! - Version de départ
+
+Contenu : index.html
+Pour publier : téléversez index.html à la racine du dépôt GitHub a-table, puis activez Settings > Pages > Deploy from a branch > main > /(root).
+
+Note : les photos sont chargées depuis un service externe et sont des suggestions. Une connexion Internet est nécessaire. Elles peuvent ne pas correspondre exactement aux recettes.
